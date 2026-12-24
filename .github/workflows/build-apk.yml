@@ -10,8 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -o ScrollLens_Android_Project.zip
+      - name: Unzip & fix newlines
+        run: |
+          unzip -o ScrollLens_Android_Project.zip
+          python3 -c '
+          p="app/src/main/java/com/scrolllens/translator/MainActivity.kt"
+          s=open(p).read()
+          s=s.replace("text = \"Trạng thái:\n•","text = \"Trạng thái:\\n•").replace("}\n• Dịch vụ","}\\n• Dịch vụ")
+          open(p,"w").write(s)
+          x="app/src/main/res/layout/activity_main.xml"
+          xs=open(x).read()
+          xs=xs.replace("HyperOS:\n•","HyperOS:\\n•").replace("nền\x27.\n•","nền\x27.\\n•")
+          open(x,"w").write(xs)
+          '
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,3 +36,4 @@ jobs:
         with:
           name: ScrollLens-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+ 
